@@ -24,85 +24,92 @@ export function TimelineBar({
   onStepFrame,
 }: TimelineBarProps) {
   const safeDuration = Math.max(0.1, duration);
+  const progressPct = Math.max(0, Math.min(100, (currentTime / safeDuration) * 100));
   const regionLeftPct =
     selectedRegion && !selectedRegion.useFullDuration
       ? Math.max(0, Math.min(100, (selectedRegion.startTime / safeDuration) * 100))
       : 0;
   const regionWidthPct =
     selectedRegion && !selectedRegion.useFullDuration
-      ? Math.max(1, Math.min(100 - regionLeftPct, ((selectedRegion.endTime - selectedRegion.startTime) / safeDuration) * 100))
+      ? Math.max(2, Math.min(100 - regionLeftPct, ((selectedRegion.endTime - selectedRegion.startTime) / safeDuration) * 100))
       : 100;
 
   return (
-    <div className="flex flex-wrap items-center gap-3 border-t border-zinc-800 bg-zinc-950 px-4 py-3">
-      <div className="flex items-center gap-1.5">
-        <button
-          type="button"
-          onClick={() => onStepFrame(-1)}
-          aria-label="Step back one frame"
-          title="Previous frame (Left arrow)"
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-        >
-          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-        </button>
+    <div className="px-3 pb-3 pt-1 sm:px-4">
+      <div className="rounded-[16px] border border-[#252538] bg-[#12121B] px-3.5 py-3 space-y-2.5 shadow-lg shadow-black/30">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onTogglePlay}
+              aria-label={isPlaying ? 'Pause video' : 'Play video'}
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-50 text-[#09090F] hover:bg-white transition-transform active:scale-95 cursor-pointer shrink-0"
+            >
+              {isPlaying ? (
+                <Pause className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+              ) : (
+                <Play className="h-3.5 w-3.5 fill-current ml-0.5" aria-hidden="true" />
+              )}
+            </button>
 
-        <button
-          type="button"
-          onClick={onTogglePlay}
-          aria-label={isPlaying ? 'Pause video' : 'Play video'}
-          className="flex h-9 min-w-20 items-center justify-center gap-1.5 rounded-lg bg-zinc-100 px-3 text-xs font-semibold text-zinc-950 hover:bg-white transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-        >
-          {isPlaying ? (
-            <>
-              <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Pause</span>
-            </>
-          ) : (
-            <>
-              <Play className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Play</span>
-            </>
-          )}
-        </button>
+            <button
+              type="button"
+              onClick={() => onStepFrame(-1)}
+              aria-label="Step back one frame"
+              title="Previous frame"
+              className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#252538] bg-[#191926] text-slate-300 hover:bg-[#222233] hover:text-white transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
 
-        <button
-          type="button"
-          onClick={() => onStepFrame(1)}
-          aria-label="Step forward one frame"
-          title="Next frame (Right arrow)"
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-        >
-          <ChevronRight className="h-4 w-4" aria-hidden="true" />
-        </button>
-      </div>
+            <button
+              type="button"
+              onClick={() => onStepFrame(1)}
+              aria-label="Step forward one frame"
+              title="Next frame"
+              className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#252538] bg-[#191926] text-slate-300 hover:bg-[#222233] hover:text-white transition-colors cursor-pointer"
+            >
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
 
-      <div className="font-mono text-xs text-zinc-300 tabular-nums whitespace-nowrap shrink-0">
-        <span>{formatDuration(currentTime)}</span>
-        <span className="mx-1 text-zinc-600">/</span>
-        <span className="text-zinc-500">{formatDuration(duration)}</span>
-      </div>
+          <div className="font-mono text-[11px] font-semibold text-slate-200 tabular-nums whitespace-nowrap">
+            <span>{formatDuration(currentTime)}</span>
+            <span className="mx-1 text-slate-600">/</span>
+            <span className="text-slate-500">{formatDuration(duration)}</span>
+          </div>
+        </div>
 
-      <div className="relative flex flex-1 items-center min-w-[160px]">
-        {selectedRegion && !selectedRegion.useFullDuration && (
+        {/* Filmstrip Track with Cobalt-Emerald Active Mask Range */}
+        <div className="relative flex h-8 w-full items-center overflow-hidden rounded-[9px] bg-[#1E293B]/60 px-1">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-blue-500/35"
-            style={{ left: `${regionLeftPct}%`, width: `${regionWidthPct}%` }}
+            className="pointer-events-none absolute top-1/2 h-3 -translate-y-1/2 rounded-[4px] opacity-90"
+            style={{
+              left: `${regionLeftPct}%`,
+              width: `${regionWidthPct}%`,
+              background: 'linear-gradient(90deg, #3B82F6 0%, #10B981 100%)',
+            }}
           />
-        )}
-        <label htmlFor="video-scrubber" className="sr-only">
-          Video timeline position
-        </label>
-        <input
-          id="video-scrubber"
-          type="range"
-          min={0}
-          max={safeDuration}
-          step={1 / Math.max(15, fps)}
-          value={Math.min(currentTime, safeDuration)}
-          onChange={(e) => onSeek(Number(e.target.value))}
-          className="relative z-10 h-2 w-full cursor-pointer appearance-none rounded-full bg-zinc-800 accent-blue-500"
-        />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 w-[2.5px] bg-white shadow-[0_0_8px_rgba(255,255,255,0.85)]"
+            style={{ left: `calc(${progressPct}% - 1px)` }}
+          />
+          <label htmlFor="video-scrubber" className="sr-only">
+            Video timeline position
+          </label>
+          <input
+            id="video-scrubber"
+            type="range"
+            min={0}
+            max={safeDuration}
+            step={1 / Math.max(15, fps)}
+            value={Math.min(currentTime, safeDuration)}
+            onChange={(e) => onSeek(Number(e.target.value))}
+            className="relative z-10 h-full w-full cursor-pointer opacity-0"
+          />
+        </div>
       </div>
     </div>
   );

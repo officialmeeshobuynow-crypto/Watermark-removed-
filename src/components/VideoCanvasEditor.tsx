@@ -511,34 +511,52 @@ export function VideoCanvasEditor({
       : 'cursor-crosshair';
 
   return (
-    <div className="flex flex-1 flex-col min-w-0">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 bg-zinc-950 px-4 py-2.5">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="truncate text-sm font-medium text-zinc-100 max-w-[200px]" title={metadata.name}>
-            {metadata.name}
-          </span>
-          <span className="hidden sm:inline text-zinc-600" aria-hidden="true">
-            ·
-          </span>
-          <span className="hidden sm:inline font-mono text-xs text-zinc-400 tabular-nums whitespace-nowrap">
-            {metadata.width} × {metadata.height}
-          </span>
+    <div className="flex flex-1 flex-col min-w-0 bg-[#09090F]">
+      <div className="flex flex-col gap-2 px-3 pt-2.5 pb-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-4">
+        {/* Preview Comparison Mode Segmented Pill */}
+        <div
+          role="tablist"
+          aria-label="Preview comparison mode"
+          className="grid grid-cols-3 gap-1 rounded-[12px] border border-[#262638] bg-[#13131E] p-1 sm:w-auto sm:inline-flex"
+        >
+          {(
+            [
+              { id: 'clean', label: 'Clean' },
+              { id: 'split', label: 'Split Compare' },
+              { id: 'original', label: 'Original' },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={previewMode === tab.id}
+              onClick={() => onPreviewModeChange(tab.id)}
+              className={`rounded-[9px] px-2.5 py-1.5 text-[11px] font-bold transition-all whitespace-nowrap cursor-pointer ${
+                previewMode === tab.id
+                  ? 'bg-blue-600 text-white shadow-sm shadow-blue-900/50'
+                  : 'text-slate-400 hover:text-slate-100'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          {/* Primary Tool Switcher: Mask Box vs Pencil Eraser */}
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
+          {/* Primary Tool Switcher */}
           <div
             role="group"
             aria-label="Watermark removal tool"
-            className="flex items-center gap-0.5 rounded-lg bg-zinc-900 p-0.5 border border-zinc-800"
+            className="flex items-center gap-0.5 rounded-[11px] border border-[#262638] bg-[#13131E] p-0.5"
           >
             <button
               type="button"
               onClick={() => onActiveToolChange('mask')}
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex items-center gap-1 rounded-[8px] px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTool === 'mask'
-                  ? 'bg-zinc-100 text-zinc-950'
-                  : 'text-zinc-400 hover:text-zinc-100'
+                  ? 'bg-slate-100 text-[#09090F]'
+                  : 'text-slate-400 hover:text-slate-100'
               }`}
             >
               <Square className="h-3 w-3" aria-hidden="true" />
@@ -547,26 +565,25 @@ export function VideoCanvasEditor({
             <button
               type="button"
               onClick={() => onActiveToolChange('eraser')}
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex items-center gap-1 rounded-[8px] px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTool === 'eraser'
                   ? 'bg-blue-600 text-white'
-                  : 'text-zinc-400 hover:text-zinc-100'
+                  : 'text-slate-400 hover:text-slate-100'
               }`}
             >
               <Eraser className="h-3 w-3" aria-hidden="true" />
-              <span>Pencil Eraser</span>
+              <span>Eraser</span>
             </button>
           </div>
 
           {/* Zoom & Pan Controls */}
-          <div className="flex items-center gap-0.5 rounded-lg bg-zinc-900 p-0.5 border border-zinc-800">
+          <div className="flex items-center gap-0.5 rounded-[11px] border border-[#262638] bg-[#13131E] p-0.5">
             <button
               type="button"
               onClick={() => onZoomChange(clamp(Number((zoom - 0.5).toFixed(2)), 1, 5))}
               disabled={zoom <= 1}
               aria-label="Zoom out"
-              title="Zoom out"
-              className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-300 hover:bg-zinc-800 hover:text-white disabled:opacity-40 cursor-pointer"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-300 hover:bg-[#1E1E2E] hover:text-white disabled:opacity-35 cursor-pointer"
             >
               <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -574,8 +591,7 @@ export function VideoCanvasEditor({
               type="button"
               onClick={() => onZoomChange(1)}
               aria-label="Reset zoom"
-              title="Click to reset zoom to 100%"
-              className="px-2 py-1 font-mono text-[11px] text-zinc-200 hover:text-white tabular-nums cursor-pointer"
+              className="px-1.5 py-1 font-mono text-[10.5px] font-semibold text-slate-200 hover:text-white tabular-nums cursor-pointer"
             >
               {Math.round(zoom * 100)}%
             </button>
@@ -584,8 +600,7 @@ export function VideoCanvasEditor({
               onClick={() => onZoomChange(clamp(Number((zoom + 0.5).toFixed(2)), 1, 5))}
               disabled={zoom >= 5}
               aria-label="Zoom in"
-              title="Zoom in for pencil eraser precision"
-              className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-300 hover:bg-zinc-800 hover:text-white disabled:opacity-40 cursor-pointer"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-300 hover:bg-[#1E1E2E] hover:text-white disabled:opacity-35 cursor-pointer"
             >
               <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -596,9 +611,8 @@ export function VideoCanvasEditor({
                   onClick={() => setIsPanTool((v) => !v)}
                   aria-pressed={isPanTool}
                   aria-label="Toggle pan tool"
-                  title="Drag to move zoomed area (or hold Alt / right-click drag)"
-                  className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors cursor-pointer ${
-                    isPanTool ? 'bg-blue-600 text-white' : 'text-zinc-300 hover:bg-zinc-800'
+                  className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors cursor-pointer ${
+                    isPanTool ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-[#1E1E2E]'
                   }`}
                 >
                   <Hand className="h-3.5 w-3.5" aria-hidden="true" />
@@ -607,8 +621,7 @@ export function VideoCanvasEditor({
                   type="button"
                   onClick={() => onZoomChange(1)}
                   aria-label="Reset pan and zoom"
-                  title="Reset view to 100%"
-                  className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-800 hover:text-white cursor-pointer"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-[#1E1E2E] hover:text-white cursor-pointer"
                 >
                   <RotateCcw className="h-3 w-3" aria-hidden="true" />
                 </button>
@@ -616,72 +629,38 @@ export function VideoCanvasEditor({
             )}
           </div>
 
-          {/* Preview Comparison Mode */}
-          <div
-            role="tablist"
-            aria-label="Preview comparison mode"
-            className="flex items-center gap-0.5 rounded-lg bg-zinc-900 p-0.5 border border-zinc-800"
-          >
-            {(
-              [
-                { id: 'clean', label: 'Clean' },
-                { id: 'split', label: 'Split' },
-                { id: 'original', label: 'Original' },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={previewMode === tab.id}
-                onClick={() => onPreviewModeChange(tab.id)}
-                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  previewMode === tab.id
-                    ? 'bg-blue-600 text-white'
-                    : 'text-zinc-400 hover:text-zinc-100'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
           <button
             type="button"
             onClick={() => onShowBoxesChange(!showBoxes)}
             aria-pressed={showBoxes}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            aria-label={showBoxes ? 'Hide mask boxes' : 'Show mask boxes'}
+            className="inline-flex h-8 items-center gap-1 rounded-[11px] border border-[#262638] bg-[#13131E] px-2.5 text-[11px] font-medium text-slate-300 hover:bg-[#1E1E2E] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             {showBoxes ? (
-              <>
-                <Eye className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" />
-                <span>Boxes On</span>
-              </>
+              <Eye className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" />
             ) : (
-              <>
-                <EyeOff className="h-3.5 w-3.5 text-zinc-500" aria-hidden="true" />
-                <span>Boxes Off</span>
-              </>
+              <EyeOff className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
             )}
+            <span className="hidden sm:inline">{showBoxes ? 'Boxes On' : 'Boxes Off'}</span>
           </button>
         </div>
       </div>
 
-      <div className="relative flex flex-1 flex-col min-h-[360px] bg-[#070709]">
+      <div className="relative flex flex-1 flex-col min-h-[300px] px-3 pb-2 sm:px-4">
         <div
           ref={stageRef}
           onWheel={handleWheel}
           onContextMenu={(e) => {
             if (zoom > 1) e.preventDefault();
           }}
-          className="relative flex h-[56vh] min-h-[340px] max-h-[640px] w-full bg-[#070709] p-4 overflow-auto"
+          className="relative flex h-[48vh] sm:h-[56vh] min-h-[280px] max-h-[620px] w-full rounded-[20px] border border-slate-700/65 bg-[#07070C] p-3 overflow-auto shadow-2xl"
         >
           <div
             style={{
               width: `${displayW}px`,
               height: `${displayH}px`,
             }}
-            className="relative m-auto shrink-0 shadow-2xl ring-1 ring-zinc-800 bg-black"
+            className="relative m-auto shrink-0 overflow-hidden rounded-[12px] shadow-2xl ring-1 ring-white/10 bg-black"
           >
           <video
             ref={videoRef}
@@ -718,11 +697,11 @@ export function VideoCanvasEditor({
           >
             {previewMode === 'split' && (
               <>
-                <div className="pointer-events-none absolute top-2 left-2 rounded bg-black/70 px-2 py-0.5 text-[11px] font-medium text-zinc-200">
-                  Original
+                <div className="pointer-events-none absolute top-2.5 left-2.5 rounded-[6px] bg-[#09090F]/80 px-2 py-0.5 font-mono text-[9.5px] font-bold tracking-[0.06em] text-slate-200 backdrop-blur-sm">
+                  ORIGINAL
                 </div>
-                <div className="pointer-events-none absolute top-2 right-2 rounded bg-black/70 px-2 py-0.5 text-[11px] font-medium text-blue-300">
-                  Cleaned
+                <div className="pointer-events-none absolute top-2.5 right-2.5 rounded-[6px] border border-emerald-400/55 bg-[#064E3B]/88 px-2 py-0.5 font-mono text-[9.5px] font-bold tracking-[0.06em] text-emerald-300 backdrop-blur-sm">
+                  CLEANED ✓
                 </div>
                 <div
                   role="separator"
@@ -734,10 +713,10 @@ export function VideoCanvasEditor({
                     setDragState({ kind: 'split' });
                   }}
                   style={{ left: `${splitPos * 100}%` }}
-                  className="absolute inset-y-0 z-20 w-5 -translate-x-1/2 cursor-ew-resize flex items-center justify-center"
+                  className="absolute inset-y-0 z-20 w-7 -translate-x-1/2 cursor-ew-resize flex items-center justify-center"
                 >
-                  <div className="h-full w-[1.5px] bg-white/85" />
-                  <div className="absolute h-7 w-7 rounded-full border border-white/80 bg-zinc-950/90 flex items-center justify-center text-[10px] font-mono text-white shadow">
+                  <div className="h-full w-[2px] bg-white/90 shadow-[0_0_8px_rgba(255,255,255,0.6)]" />
+                  <div className="absolute h-8 w-8 rounded-full border-[1.5px] border-white/90 bg-slate-900/95 flex items-center justify-center text-[11px] font-mono text-white shadow-xl">
                     ↔
                   </div>
                 </div>

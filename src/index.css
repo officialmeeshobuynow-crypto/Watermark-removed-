@@ -1,15 +1,36 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --cf-bg-obsidian: #09090f;
+  --cf-bg-surface: #12121b;
+  --cf-bg-elevated: #161622;
+  --cf-border: #252538;
+  --cf-border-strong: #334155;
+  --cf-accent-blue: #3b82f6;
+  --cf-accent-indigo: #6366f1;
+  --cf-accent-emerald: #10b981;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    background-color: #09090f;
+    color: #f8fafc;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #09090f;
+    color: #f8fafc;
+    min-height: 100vh;
+    overflow-x: hidden;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -19,6 +40,75 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+}
+
+/* ClearFrame v2.0 Ambient Glow Background */
+.cf-ambient-bg {
+  background-color: #09090f;
+  background-image:
+    radial-gradient(ellipse 75% 42% at 15% 0%, rgba(37, 99, 235, 0.22) 0%, rgba(37, 99, 235, 0) 70%),
+    radial-gradient(ellipse 55% 35% at 88% 8%, rgba(16, 185, 129, 0.11) 0%, rgba(16, 185, 129, 0) 70%);
+}
+
+.cf-glass-card {
+  background: linear-gradient(160deg, rgba(22, 27, 46, 0.92) 0%, rgba(16, 16, 25, 0.96) 100%);
+  border: 1px solid rgba(51, 65, 85, 0.55);
+}
+
+.cf-import-card {
+  background: linear-gradient(155deg, rgba(23, 32, 56, 0.88) 0%, rgba(15, 15, 24, 0.96) 100%);
+  border: 1.5px dashed rgba(59, 130, 246, 0.45);
+  box-shadow: 0 18px 46px -14px rgba(29, 78, 216, 0.28);
+}
+
+.cf-cta-primary {
+  background: linear-gradient(90deg, #2563eb 0%, #6366f1 100%);
+  box-shadow: 0 10px 26px -6px rgba(59, 130, 246, 0.52);
+}
+
+.cf-cta-primary:hover:not(:disabled) {
+  background: linear-gradient(90deg, #3b82f6 0%, #818cf8 100%);
+}
+
+.cf-cta-emerald {
+  background: linear-gradient(90deg, #059669 0%, #10b981 100%);
+  box-shadow: 0 10px 26px -6px rgba(16, 185, 129, 0.48);
+}
+
+.cf-cta-emerald:hover:not(:disabled) {
+  background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
+}
+
+/* Custom Sleek Studio Range Slider */
+input[type="range"].cf-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: #252538;
+  outline: none;
+}
+
+input[type="range"].cf-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2.5px solid #3b82f6;
+  box-shadow: 0 2px 10px rgba(59, 130, 246, 0.5);
+  cursor: pointer;
+}
+
+input[type="range"].cf-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2.5px solid #3b82f6;
+  box-shadow: 0 2px 10px rgba(59, 130, 246, 0.5);
+  cursor: pointer;
 }
 
 @media (prefers-reduced-motion: reduce) {
